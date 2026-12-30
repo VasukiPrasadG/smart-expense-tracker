@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Tracker</title>
+    <link rel="icon" type="image/png" href="/logo.png">
+    <style>
+        :root {
+            --bg: #f4f7f6;
+            --surface: #ffffff;
+            --surface-alt: #f8faf9;
+            --teal: #0f766e;
+            --teal-dark: #115e59;
+            --teal-soft: #ccfbf1;
+            --amber: #b45309;
+            --amber-soft: #fef3c7;
+            --rose: #be123c;
+            --rose-soft: #ffe4e6;
+            --ink: #0f172a;
+            --slate: #475569;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --radius: 14px;
+            --shadow: 0 4px 18px rgba(15, 23, 42, 0.05);
+        }
+        * { box-sizing: border-box; font-family: 'Inter', 'Segoe UI', system-ui, sans-serif; }
+        html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); min-height: 100vh; }
+        .hidden { display: none !important; }
+
+        /* ==================== SPLIT-SCREEN LOGIN PAGE ==================== */
+        .auth-shell {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            min-height: 100vh;
+            background: var(--surface);
+        }
+        @media (max-width: 860px) { .auth-shell { grid-template-columns: 1fr; } .auth-hero { display: none; } }
+
+        .auth-hero {
+            background: linear-gradient(155deg, #042f2e 0%, #0f766e 60%, #14b8a6 100%);
+            color: #fff;
+            padding: 52px 56px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+        .auth-hero::after {
+            content: "";
+            position: absolute;
+            width: 360px;
+            height: 360px;
+            border-radius: 50%;
+            border: 52px solid rgba(255, 255, 255, 0.07);
+            bottom: -100px;
+            right: -100px;
+        }
+        .brand-mark { display: inline-flex; align-items: center; gap: 12px; font-weight: 800; font-size: 1.25rem; letter-spacing: -0.02em; }
+        .brand-logo-img { width: 42px; height: 42px; border-radius: 10px; object-fit: cover; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2); }
+        .hero-logo-large { width: 88px; height: 88px; border-radius: 20px; object-fit: cover; margin-bottom: 18px; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28); }
+
+        .auth-form-pane { display: flex; align-items: center; justify-content: center; padding: 36px 24px; background: var(--surface); }
+        .auth-box { width: 100%; max-width: 380px; }
+        .auth-switch { display: inline-flex; border-bottom: 2px solid var(--border); width: 100%; margin-bottom: 22px; gap: 20px; }
+        .auth-switch button { background: none; border: none; padding: 10px 2px; font-weight: 700; font-size: 0.95rem; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -2px; }
+        .auth-switch button.active { color: var(--teal); border-bottom-color: var(--teal); }
+        .demo-strip { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--surface-alt); border: 1px dashed #99f6e4; padding: 10px 12px; border-radius: 10px; font-size: 0.8rem; margin-bottom: 16px; color: var(--slate); }
+
+        label { display: block; font-size: 0.74rem; font-weight: 700; color: var(--slate); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.04em; }
+        input, select { width: 100%; padding: 11px 13px; border: 1.5px solid var(--border); border-radius: 10px; margin-bottom: 14px; font-size: 0.92rem; background: #fff; color: var(--ink); transition: border-color 0.15s; }
+        input:focus, select:focus { outline: none; border-color: var(--teal); }
+
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 16px; border: none; border-radius: 10px; background: var(--teal); color: #fff; font-weight: 700; font-size: 0.88rem; cursor: pointer; transition: background 0.15s; }
+        .btn:hover { background: var(--teal-dark); }
+        .btn-full { width: 100%; }
+        .btn-soft { background: var(--teal-soft); color: var(--teal-dark); }
+        .btn-soft:hover { background: #99f6e4; }
+        .btn-outline { background: #fff; color: var(--slate); border: 1.5px solid var(--border); }
+        .btn-outline:hover { border-color: var(--teal); color: var(--teal); }
+        .btn-danger { background: var(--rose-soft); color: var(--rose); padding: 6px 11px; font-size: 0.78rem; }
+        .btn-danger:hover { background: #fecdd3; }
+
+        /* ==================== APP TOPBAR & COLLAPSIBLE SIDE DRAWER ==================== */
+        .topbar {
+            height: 60px;
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+        }
+        .topbar-left { display: flex; align-items: center; gap: 12px; }
+        .menu-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--surface-alt);
+            color: var(--ink);
+            font-size: 1.15rem;
+            cursor: pointer;
+            display: grid;
+            place-items: center;
+        }
+        .menu-btn:hover { border-color: var(--teal); color: var(--teal); }
+        .page-title { font-weight: 800; font-size: 1.05rem; letter-spacing: -0.01em; }
+        .topbar-right { display: flex; align-items: center; gap: 8px; }
+        .user-pill { font-size: 0.83rem; font-weight: 600; color: var(--slate); background: var(--surface-alt); border: 1px solid var(--border); padding: 6px 12px; border-radius: 99px; }
+
+        .drawer-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.35);
+            z-index: 40;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+        }
+        .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+
+        .side-drawer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 260px;
+            height: 100vh;
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            z-index: 50;
+            transform: translateX(-100%);
+            transition: transform 0.22s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 18px 14px;
+            box-shadow: 10px 0 30px rgba(15, 23, 42, 0.08);
+        }
+        .side-drawer.open { transform: translateX(0); }
+        .drawer-header { display: flex; align-items: center; justify-content: space-between; padding: 4px 6px 16px; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
+        .nav-list { display: flex; flex-direction: column; gap: 5px; }
+        .nav-item {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 12px;
+            border: none;
+            border-radius: 10px;
+            background: transparent;
+            color: var(--slate);
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            text-align: left;
+        }
+        .nav-item:hover { background: var(--surface-alt); color: var(--ink); }
+        .nav-item.active { background: var(--teal-soft); color: var(--teal-dark); font-weight: 700; }
+
+        /* ==================== MAIN CONTENT VIEWS ==================== */
+        .main-area { max-width: 1140px; margin: 0 auto; padding: 20px; }
+        .alert-strip { padding: 11px 15px; border-radius: 11px; margin-bottom: 14px; font-weight: 600; font-size: 0.88rem; }
+        .alert-warn { background: var(--amber-soft); color: var(--amber); border: 1px solid #fde68a; }
+        .alert-danger { background: var(--rose-soft); color: var(--rose); border: 1px solid #fecdd3; }
+
+        .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 16px; }
+        @media (max-width: 860px) { .kpi-row { grid-template-columns: repeat(2, 1fr); } }
+        .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); }
+        .kpi-label { font-size: 0.74rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+        .kpi-val { font-size: 1.55rem; font-weight: 800; margin-top: 6px; letter-spacing: -0.02em; }
+
+        .overview-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; }
+        .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        @media (max-width: 860px) { .overview-grid, .two-col { grid-template-columns: 1fr; } }
+
+        table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+        th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+        th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; letter-spacing: 0.04em; }
+        .cat-pill { display: inline-block; padding: 3px 9px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; background: #f1f5f9; color: var(--slate); }
+        .amt-inc { color: var(--teal); font-weight: 800; }
+        .amt-exp { color: var(--rose); font-weight: 800; }
+        .prog-track { height: 8px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin-top: 6px; }
+        .prog-fill { height: 100%; border-radius: 99px; transition: width 0.25s ease; }
+    </style>
+</head>
+<body>
+
+<!-- ==================== 1. SPLIT-SCREEN AUTH PAGE ==================== -->
+<div class="auth-shell" id="authScreen">
+    <section class="auth-hero">
+        <div class="brand-mark">
+            <img src="/logo.png" alt="Smart Expense Tracker Logo" class="brand-logo-img">
+            Expense Tracker
+        </div>
+        <div style="position:relative; z-index:1;">
+            <img src="/logo.png" alt="Smart Expense Tracker Logo" class="hero-logo-large">
+            <h1 style="font-size:2.4rem; line-height:1.15; margin:0 0 14px; letter-spacing:-0.02em;">Know where your<br>money goes.</h1>
+            <p style="font-size:1rem; line-height:1.65; opacity:0.86; max-width:390px; margin:0;">Record daily income and expenses, stay within your monthly budgets, and see clear spending trends—all in one place.</p>
+        </div>
+        <div style="font-size:0.8rem; opacity:0.7;">Smart Expense Tracker</div>
+    </section>
+
+    <section class="auth-form-pane">
+        <div class="auth-box">
+            <h2 style="margin:0 0 6px; font-size:1.5rem;">Sign in</h2>
+            <p style="margin:0 0 18px; color:var(--muted); font-size:0.9rem;">Access your personal expense dashboard.</p>
+
+            <div class="auth-switch">
+                <button id="tabLogin" class="active" onclick="switchAuth('login')">Sign In</button>
+                <button id="tabReg" onclick="switchAuth('reg')">Create Account</button>
+            </div>
+            <div id="authErr" style="color:var(--rose); font-size:0.84rem; font-weight:700; margin-bottom:10px;"></div>
+
+            <form id="loginForm">
+                <div class="demo-strip">
+                    <span>Demo: <strong>aarav.sharma@example.com</strong> / <strong>1234</strong></span>
+                    <button type="button" class="btn btn-soft" style="padding:5px 10px; font-size:0.76rem;" onclick="fillDemo()">Fill</button>
+                </div>
+                <label>Email Address</label>
+                <input type="email" id="lEmail" placeholder="you@example.com" required>
+                <label>Password</label>
+                <input type="password" id="lPass" placeholder="••••••••" required>
+                <button class="btn btn-full" type="submit">Sign In</button>
+            </form>
+
+            <form id="regForm" class="hidden">
+                <label>Full Name</label>
+                <input type="text" id="rName" placeholder="e.g. Aarav Sharma" required>
+                <label>Email Address</label>
+                <input type="email" id="rEmail" placeholder="you@example.com" required>
+                <label>Password</label>
+                <input type="password" id="rPass" placeholder="Create password" required>
+                <button class="btn btn-full" type="submit">Create Account</button>
+            </form>
+        </div>
+    </section>
+</div>
+
+<!-- ==================== 2. APP SHELL WITH COLLAPSIBLE SIDE DRAWER ==================== -->
+<div id="appScreen" class="hidden">
+    <header class="topbar">
+        <div class="topbar-left">
+            <button class="menu-btn" onclick="toggleDrawer(true)" title="Open Menu">☰</button>
+            <img src="/logo.png" alt="Logo" style="width:30px; height:30px; border-radius:7px; object-fit:cover;">
+            <div class="page-title" id="topPageTitle">Overview</div>
+        </div>
+        <div class="topbar-right">
+            <span class="user-pill" id="welcomeUser">Aarav</span>
+            <button class="btn" style="padding:8px 13px; font-size:0.82rem;" onclick="switchView('add')">+ Add</button>
+            <button class="btn btn-outline" style="padding:8px 13px; font-size:0.82rem;" onclick="exportCsv()">⬇ CSV</button>
+        </div>
+    </header>
+
+    <div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleDrawer(false)"></div>
+    <aside class="side-drawer" id="sideDrawer">
+        <div>
+            <div class="drawer-header">
+                <div class="brand-mark" style="font-size:1.05rem; color:var(--teal);">
+                    <img src="/logo.png" alt="Logo" style="width:32px; height:32px; border-radius:8px; object-fit:cover;">
+                    Expense Tracker
+                </div>
+                <button class="menu-btn" style="width:32px; height:32px; font-size:0.95rem;" onclick="toggleDrawer(false)">✕</button>
+            </div>
+            <nav class="nav-list">
+                <button class="nav-item active" id="nav-overview" onclick="switchView('overview')">📊 Overview</button>
+                <button class="nav-item" id="nav-add" onclick="switchView('add')">➕ Add Transaction</button>
+                <button class="nav-item" id="nav-transactions" onclick="switchView('transactions')">🧾 Transactions</button>
+                <button class="nav-item" id="nav-budgets" onclick="switchView('budgets')">🎯 Monthly Budgets</button>
+                <button class="nav-item" id="nav-analytics" onclick="switchView('analytics')">📈 Charts & Forecast</button>
+            </nav>
+        </div>
+        <button class="btn btn-danger btn-full" style="padding:10px; font-size:0.86rem;" onclick="logout()">🚪 Logout</button>
+    </aside>
+
+    <main class="main-area">
+        <div id="alertContainer"></div>
+
+        <!-- VIEW 1: OVERVIEW -->
+        <section id="view-overview">
+            <div class="kpi-row">
+                <div class="card"><div class="kpi-label">Total Income</div><div class="kpi-val" id="kpiInc" style="color:var(--teal);">₹0</div></div>
+                <div class="card"><div class="kpi-label">Total Expenses</div><div class="kpi-val" id="kpiExp" style="color:var(--rose);">₹0</div></div>
+                <div class="card"><div class="kpi-label">Net Balance</div><div class="kpi-val" id="kpiBal">₹0</div></div>
+                <div class="card"><div class="kpi-label">Next-Month Forecast</div><div class="kpi-val" id="kpiForecast" style="color:var(--amber);">₹0</div></div>
+            </div>
+
+            <div class="overview-grid">
+                <div class="card">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                        <h3 style="margin:0; font-size:1rem;">Recent Activity</h3>
+                        <button class="btn btn-soft" style="padding:5px 10px; font-size:0.76rem;" onclick="switchView('transactions')">See all</button>
+                    </div>
+                    <table>
+                        <thead><tr><th>Date</th><th>Note</th><th>Category</th><th>Amount</th></tr></thead>
+                        <tbody id="recentTxBody"></tbody>
+                    </table>
+                </div>
+                <div class="card">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                        <h3 style="margin:0; font-size:1rem;">Category Breakdown</h3>
+                        <button class="btn btn-soft" style="padding:5px 10px; font-size:0.76rem;" onclick="switchView('analytics')">Charts</button>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+                        <svg id="donutSvgMini" width="145" height="145" viewBox="0 0 160 160"></svg>
+                        <div id="donutLegendMini" style="font-size:0.8rem; line-height:1.75;"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 2: ADD TRANSACTION -->
+        <section id="view-add" class="hidden">
+            <div class="card" style="max-width:560px; margin:0 auto;">
+                <h2 style="margin:0 0 4px; font-size:1.2rem;">Add Transaction</h2>
+                <p style="margin:0 0 16px; color:var(--muted); font-size:0.86rem;">Leave category on Auto-Categorize to let the backend classify it from your note.</p>
+                <form id="txForm">
+                    <div class="two-col">
+                        <div>
+                            <label>Type</label>
+                            <select id="txType" onchange="predictCat()">
+                                <option value="EXPENSE">Expense</option>
+                                <option value="INCOME">Income</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label>Amount (₹)</label>
+                            <input type="number" id="txAmount" step="0.01" min="1" placeholder="e.g. 250" required>
+                        </div>
+                    </div>
+                    <label>Note / Description</label>
+                    <input type="text" id="txNote" placeholder="e.g. Swiggy dinner or Metro recharge" oninput="predictCat()" required>
+                    <div class="two-col">
+                        <div>
+                            <label>Category <span id="autoBadge" style="color:var(--teal); text-transform:none;"></span></label>
+                            <select id="txCategory">
+                                <option value="AUTO">✨ Auto-Categorize</option>
+                                <option value="Food">Food</option>
+                                <option value="Travel">Travel</option>
+                                <option value="Shopping">Shopping</option>
+                                <option value="Bills">Bills</option>
+                                <option value="Education">Education</option>
+                                <option value="Health">Health</option>
+                                <option value="Entertainment">Entertainment</option>
+                                <option value="Salary/Income">Salary/Income</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label>Date</label>
+                            <input type="date" id="txDate" required>
+                        </div>
+                    </div>
+                    <div style="display:flex; gap:10px;">
+                        <button class="btn" type="submit" style="flex:1;">Save Transaction</button>
+                        <button class="btn btn-outline" type="button" onclick="switchView('overview')">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- VIEW 3: ALL TRANSACTIONS -->
+        <section id="view-transactions" class="hidden">
+            <div class="card">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+                    <h2 style="margin:0; font-size:1.15rem;">All Transactions</h2>
+                    <input type="text" id="txSearch" placeholder="Search note or category..." style="max-width:260px; margin:0;" oninput="render()">
+                </div>
+                <div style="overflow-x:auto;">
+                    <table>
+                        <thead><tr><th>Date</th><th>Note</th><th>Category</th><th>Amount</th><th>Action</th></tr></thead>
+                        <tbody id="txBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 4: MONTHLY BUDGETS -->
+        <section id="view-budgets" class="hidden">
+            <div class="two-col">
+                <div class="card">
+                    <h2 style="margin:0 0 12px; font-size:1.15rem;">Set Monthly Budget</h2>
+                    <form id="budgetForm">
+                        <label>Category</label>
+                        <select id="bCat">
+                            <option value="OVERALL">Overall Monthly Limit</option>
+                            <option value="Food">Food</option>
+                            <option value="Travel">Travel</option>
+                            <option value="Shopping">Shopping</option>
+                            <option value="Bills">Bills</option>
+                            <option value="Education">Education</option>
+                        </select>
+                        <label>Monthly Limit (₹)</label>
+                        <input type="number" id="bLimit" min="100" placeholder="e.g. 2500" required>
+                        <button class="btn btn-full" type="submit">Save Budget Limit</button>
+                    </form>
+                </div>
+                <div class="card">
+                    <h2 style="margin:0 0 12px; font-size:1.15rem;">Active Budgets (This Month)</h2>
+                    <div id="budgetList"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 5: CHARTS & FORECAST -->
+        <section id="view-analytics" class="hidden">
+            <div class="two-col">
+                <div class="card">
+                    <h2 style="margin:0 0 12px; font-size:1.1rem;">Category Breakdown (All Expenses)</h2>
+                    <div style="display:flex; align-items:center; gap:18px; flex-wrap:wrap;">
+                        <svg id="donutSvg" width="180" height="180" viewBox="0 0 160 160"></svg>
+                        <div id="donutLegend" style="font-size:0.86rem; line-height:1.9;"></div>
+                    </div>
+                </div>
+                <div class="card">
+                    <h2 style="margin:0 0 12px; font-size:1.1rem;">Monthly Spending vs. Forecast</h2>
+                    <svg id="barSvg" width="100%" height="190" viewBox="0 0 340 170"></svg>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script>
+    let currentUser = null;
+    let state = { transactions: [], budgets: [], monthly: [], forecast: 0 };
+    const COLORS = ['#0f766e', '#0284c7', '#e11d48', '#d97706', '#7c3aed', '#10b981', '#64748b'];
+    const TITLES = { overview: 'Overview', add: 'Add Transaction', transactions: 'Transactions', budgets: 'Monthly Budgets', analytics: 'Charts & Forecast' };
+
+    document.getElementById('txDate').valueAsDate = new Date();
+
+    function toggleDrawer(open) {
+        document.getElementById('sideDrawer').classList.toggle('open', open);
+        document.getElementById('drawerBackdrop').classList.toggle('open', open);
+    }
+
+    function switchView(view) {
+        Object.keys(TITLES).forEach(k => {
+            document.getElementById('view-' + k).classList.toggle('hidden', k !== view);
+            document.getElementById('nav-' + k).classList.toggle('active', k === view);
+        });
+        document.getElementById('topPageTitle').innerText = TITLES[view];
+        toggleDrawer(false);
+    }
+
+    function switchAuth(tab) {
+        document.getElementById('authErr').innerText = '';
+        document.getElementById('tabLogin').classList.toggle('active', tab === 'login');
+        document.getElementById('tabReg').classList.toggle('active', tab === 'reg');
+        document.getElementById('loginForm').classList.toggle('hidden', tab !== 'login');
+        document.getElementById('regForm').classList.toggle('hidden', tab !== 'reg');
+    }
+
+    function fillDemo() {
+        document.getElementById('lEmail').value = 'aarav.sharma@example.com';
+        document.getElementById('lPass').value = '1234';
+    }
+
+    async function apiPost(url, data) {
+        const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+        return res.json();
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const r = await apiPost('/api/login', { email: document.getElementById('lEmail').value, password: document.getElementById('lPass').value });
+        if (r.ok) { currentUser = r; enterApp(); } else { document.getElementById('authErr').innerText = r.error || 'Login failed'; }
+    });
+
+    document.getElementById('regForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const r = await apiPost('/api/register', { name: document.getElementById('rName').value, email: document.getElementById('rEmail').value, password: document.getElementById('rPass').value });
+        if (r.ok) { currentUser = r; enterApp(); } else { document.getElementById('authErr').innerText = r.error || 'Registration failed'; }
+    });
+
+    function enterApp() {
+        document.getElementById('authScreen').classList.add('hidden');
+        document.getElementById('appScreen').classList.remove('hidden');
+        document.getElementById('welcomeUser').innerText = currentUser.name;
+        switchView('overview');
+        sync();
+    }
+
+    function logout() {
+        currentUser = null;
+        toggleDrawer(false);
+        document.getElementById('appScreen').classList.add('hidden');
+        document.getElementById('authScreen').classList.remove('hidden');
+    }
+
+    let predTimer;
+    function predictCat() {
+        clearTimeout(predTimer);
+        const note = document.getElementById('txNote').value.trim();
+        const type = document.getElementById('txType').value;
+        if (!note) { document.getElementById('autoBadge').innerText = ''; return; }
+        predTimer = setTimeout(async () => {
+            const r = await apiPost('/api/predict-category', { note, type });
+            document.getElementById('autoBadge').innerText = `→ ${r.category}`;
+        }, 250);
+    }
+
+    async function sync() {
+        const res = await fetch('/api/state?userId=' + currentUser.userId);
+        state = await res.json();
+        render();
+    }
+
+    document.getElementById('txForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        await apiPost('/api/tx/add', {
+            userId: String(currentUser.userId),
+            type: document.getElementById('txType').value,
+            amount: document.getElementById('txAmount').value,
+            note: document.getElementById('txNote').value.trim(),
+            category: document.getElementById('txCategory').value,
+            date: document.getElementById('txDate').value
+        });
+        e.target.reset();
+        document.getElementById('txDate').valueAsDate = new Date();
+        document.getElementById('autoBadge').innerText = '';
+        await sync();
+        switchView('overview');
+    });
+
+    async function delTx(id) {
+        await apiPost('/api/tx/delete', { id: String(id) });
+        sync();
+    }
+
+    document.getElementById('budgetForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        await apiPost('/api/budget/save', {
+            userId: String(currentUser.userId),
+            category: document.getElementById('bCat').value,
+            limit: document.getElementById('bLimit').value
+        });
+        e.target.reset();
+        sync();
+    });
+
+    function render() {
+        let totalInc = 0, totalExp = 0;
+        const catTotals = {};
+        const currentYm = new Date().toISOString().slice(0, 7);
+        let curMonthExp = 0;
+        const curMonthCat = {};
+
+        state.transactions.forEach(t => {
+            if (t.type === 'INCOME') totalInc += t.amount;
+            else {
+                totalExp += t.amount;
+                catTotals[t.category] = (catTotals[t.category] || 0) + t.amount;
+                if (t.date.startsWith(currentYm)) {
+                    curMonthExp += t.amount;
+                    curMonthCat[t.category] = (curMonthCat[t.category] || 0) + t.amount;
+                }
+            }
+        });
+
+        document.getElementById('kpiInc').innerText = `₹${totalInc.toFixed(0)}`;
+        document.getElementById('kpiExp').innerText = `₹${totalExp.toFixed(0)}`;
+        document.getElementById('kpiBal').innerText = `₹${(totalInc - totalExp).toFixed(0)}`;
+        document.getElementById('kpiForecast').innerText = `₹${state.forecast.toFixed(0)}`;
+
+        // Alerts & Budgets
+        let alertsHtml = '', budgetsHtml = '';
+        state.budgets.forEach(b => {
+            const spent = b.category === 'OVERALL' ? curMonthExp : (curMonthCat[b.category] || 0);
+            const pct = b.limit > 0 ? Math.min(100, Math.round((spent / b.limit) * 100)) : 0;
+            const color = spent > b.limit ? '#be123c' : (pct >= 80 ? '#b45309' : '#0f766e');
+            if (spent > b.limit) alertsHtml += `<div class="alert-strip alert-danger">Budget exceeded for <strong>${b.category}</strong> (₹${spent.toFixed(0)} / ₹${b.limit.toFixed(0)})</div>`;
+            else if (pct >= 80) alertsHtml += `<div class="alert-strip alert-warn">Approaching budget limit for <strong>${b.category}</strong> (${pct}% used)</div>`;
+
+            budgetsHtml += `<div style="margin-bottom:14px; font-size:0.88rem;">
+                <div style="display:flex; justify-content:space-between;"><strong>${b.category}</strong><span>₹${spent.toFixed(0)} / ₹${b.limit.toFixed(0)} (${pct}%)</span></div>
+                <div class="prog-track"><div class="prog-fill" style="width:${pct}%; background:${color};"></div></div>
+            </div>`;
+        });
+        document.getElementById('alertContainer').innerHTML = alertsHtml;
+        document.getElementById('budgetList').innerHTML = budgetsHtml || '<p style="color:var(--muted); margin:0;">No budgets set yet.</p>';
+
+        // Overview Recent 5
+        document.getElementById('recentTxBody').innerHTML = state.transactions.slice(0, 5).map(t => `<tr>
+            <td>${t.date}</td>
+            <td><strong>${t.note}</strong></td>
+            <td><span class="cat-pill">${t.category}</span></td>
+            <td class="${t.type === 'INCOME' ? 'amt-inc' : 'amt-exp'}">${t.type === 'INCOME' ? '+' : '-'}₹${t.amount.toFixed(0)}</td>
+        </tr>`).join('') || '<tr><td colspan="4" style="color:var(--muted);">No transactions yet.</td></tr>';
+
+        // Full Transactions Table with Search
+        const q = (document.getElementById('txSearch').value || '').toLowerCase();
+        const filtered = state.transactions.filter(t => t.note.toLowerCase().includes(q) || t.category.toLowerCase().includes(q));
+        document.getElementById('txBody').innerHTML = filtered.map(t => `<tr>
+            <td>${t.date}</td>
+            <td><strong>${t.note}</strong></td>
+            <td><span class="cat-pill">${t.category}</span></td>
+            <td class="${t.type === 'INCOME' ? 'amt-inc' : 'amt-exp'}">${t.type === 'INCOME' ? '+' : '-'}₹${t.amount.toFixed(2)}</td>
+            <td><button class="btn btn-danger" onclick="delTx(${t.id})">Delete</button></td>
+        </tr>`).join('') || '<tr><td colspan="5" style="color:var(--muted);">No matching transactions.</td></tr>';
+
+        drawDonut(catTotals, totalExp, 'donutSvg', 'donutLegend');
+        drawDonut(catTotals, totalExp, 'donutSvgMini', 'donutLegendMini');
+        drawBars();
+    }
+
+    function drawDonut(catTotals, totalExp, svgId, legId) {
+        const svg = document.getElementById(svgId);
+        const legend = document.getElementById(legId);
+        if (totalExp <= 0) {
+            svg.innerHTML = `<circle cx="80" cy="80" r="56" fill="none" stroke="#e2e8f0" stroke-width="22"/>`;
+            legend.innerHTML = 'No expenses yet.';
+            return;
+        }
+        const r = 56, circ = 2 * Math.PI * r;
+        let offset = 0, html = '', legHtml = '';
+        Object.entries(catTotals).forEach(([cat, val], i) => {
+            const frac = val / totalExp;
+            const dash = frac * circ;
+            const col = COLORS[i % COLORS.length];
+            html += `<circle cx="80" cy="80" r="${r}" fill="none" stroke="${col}" stroke-width="22" stroke-dasharray="${dash} ${circ}" stroke-dashoffset="${-offset}" transform="rotate(-90 80 80)"/>`;
+            offset += dash;
+            legHtml += `<div><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${col};margin-right:6px;"></span><strong>${cat}</strong>: ₹${val.toFixed(0)} (${Math.round(frac * 100)}%)</div>`;
+        });
+        svg.innerHTML = html;
+        legend.innerHTML = legHtml;
+    }
+
+    function drawBars() {
+        const svg = document.getElementById('barSvg');
+        const items = [...state.monthly.slice(-4), { month: 'Forecast', total: state.forecast, isForecast: true }];
+        const maxVal = Math.max(100, ...items.map(x => x.total));
+        const bw = 42, gap = 22, startX = 24, baseY = 140, maxH = 110;
+        let html = `<line x1="12" y1="${baseY}" x2="328" y2="${baseY}" stroke="#cbd5e1" stroke-width="1"/>`;
+        items.forEach((it, i) => {
+            const h = Math.round((it.total / maxVal) * maxH);
+            const x = startX + i * (bw + gap);
+            const y = baseY - h;
+            const col = it.isForecast ? '#d97706' : '#0f766e';
+            html += `<rect x="${x}" y="${y}" width="${bw}" height="${h}" rx="6" fill="${col}"/>
+                     <text x="${x + bw/2}" y="${y - 6}" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">₹${Math.round(it.total)}</text>
+                     <text x="${x + bw/2}" y="${baseY + 15}" text-anchor="middle" font-size="10" fill="#64748b">${it.isForecast ? 'Next' : it.month.slice(5)}</text>`;
+        });
+        svg.innerHTML = html;
+    }
+
+    function exportCsv() {
+        const rows = [['Date', 'Type', 'Category', 'Note', 'Amount']];
+        state.transactions.forEach(t => rows.push([t.date, t.type, t.category, `"${t.note.replace(/"/g, '""')}"`, t.amount]));
+        const blob = new Blob([rows.map(r => r.join(',')).join('\n')], { type: 'text/csv' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'expense_tracker_report.csv';
+        a.click();
+    }
+</script>
+</body>
+</html>
